@@ -23,6 +23,8 @@ vim.g.maplocalleader = "\\"
 -- Pressing <leader> + d + c will open your devcontainer shell
 vim.keymap.set('n', '<leader>dc', '<cmd>TermExec cmd="devcontainer exec --workspace-folder . /bin/sh"<CR>', { desc = "Connect to Devcontainer" })
 -- Setup lazy.nvim
+-- Force treesitter to apply the Go parser to the Dingo filetype
+vim.treesitter.language.register('go', 'dingo')
 require("lazy").setup({
   spec = {
     -- import your plugins

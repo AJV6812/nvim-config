@@ -1,31 +1,26 @@
+-- lua/plugins/dingo.lua
 return {
   {
     "MadAppGang/dingo.nvim",
-    -- The plugin will load automatically when you open a .dingo file
     ft = "dingo",
     opts = {
-      lsp = {
-        enabled = true,
-        log_level = "info",
-      },
-      format = {
-        enabled = true,
-        on_save = true,
-      },
-      lint = {
-        enabled = true,
-        on_save = true,
-      },
+      lsp = { enabled = true },
+      format = { on_save = true },
+      lint = { on_save = true },
     },
-    config = function(_, opts)
-      -- Initialize the plugin with the options above
-      require("dingo").setup(opts)
-    end,
     keys = {
-      { "<leader>db", "<cmd>DingoBuild<cr>", desc = "Dingo Build" },
-      { "<leader>dr", "<cmd>DingoRun<cr>", desc = "Dingo Run" },
-      { "<leader>df", "<cmd>DingoFormat<cr>", desc = "Dingo Format" },
-      { "<leader>dl", "<cmd>DingoLint<cr>", desc = "Dingo Lint" },
+      { "<leader>cB", "<cmd>DingoBuild<cr>", desc = "Build (Dingo)" },
+      { "<leader>cR", "<cmd>DingoRun<cr>", desc = "Run (Dingo)" },
+      { "<leader>cT", "<cmd>DingoTranspile<cr>", desc = "Transpile (Dingo)" },
     },
+  },
+
+  -- Ensure gopls is installed via Mason
+  {
+    "williamboman/mason.nvim",
+    opts = function(_, opts)
+      opts.ensure_installed = opts.ensure_installed or {}
+      vim.list_extend(opts.ensure_installed, { "gopls" })
+    end,
   },
 }

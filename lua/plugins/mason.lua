@@ -14,43 +14,45 @@ return {
     end,
   },
   {
-    "neovim/nvim-lspconfig", -- We still use this to bridge Mason and 0.11
+    "neovim/nvim-lspconfig",
     config = function()
-      -- The new 0.11 way to set up 'K' and other defaults
+      -- 1. Setup global LspAttach Keymaps
       vim.api.nvim_create_autocmd('LspAttach', {
         callback = function(args)
           local opts = { buffer = args.buf }
-          -- Shift + K for hover documentation
           vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
-          -- Go to definition
           vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
-	  vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, opts)
+          vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, opts)
         end,
       })
 
-      -- Using the new 0.11 config method
-      -- This replaces the old require('lspconfig').lua_ls.setup()
-      vim.lsp.config('lua_ls', {
-        settings = {
-          Lua = {
-            diagnostics = { globals = { 'vim' } },
-          },
-        },
-      })
-      vim.lsp.config('pyright', {})
+      -- 2. Fetch Completion Capabilities
+      local capabilities = require('cmp_nvim_lsp').default_capabilities()
 
-      -- Start the servers
+      -- 3. Define Server Configurations (Neovim 0.11 approach)
+      vim.lsp.config('lua_ls', {
+        capabilities = capabilities,
+        settings = {
+          Lua = { diagnostics = { globals = { 'vim' } } }
+        }
+      })
+
+      vim.lsp.config('pyright', {
+        capabilities = capabilities,
+      })
+
+      -- 4. THE FIX: Define dingo-lsp strictly bound to its filetype
+      vim.lsp.config('dingo_lsp', {
+        cmd = { "dingo-lsp" }, -- We may need to change this to an absolute path
+        filetypes = { "dingo" },
+        capabilities = capabilities,
+	root_dir = vim.fs.root(0, { "go.mod", ".git", ".dingo" }),
+      })
+
+      -- 5. Enable the servers
       vim.lsp.enable('lua_ls')
       vim.lsp.enable('pyright')
-	-- Inside your lsp.lua config function:
-      local capabilities = require('cmp_nvim_lsp').default_capabilities()
-	-- Then add it to your server configs:
-      vim.lsp.config('lua_ls', {
-	  capabilities = capabilities, -- ADD THIS LINE
-	  settings = {
-	    Lua = { diagnostics = { globals = { 'vim' } } }
-	  }
-	})
+      vim.lsp.enable('dingo_lsp')
     end,
   },
 }
