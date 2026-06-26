@@ -1,16 +1,31 @@
 require("options")
 require("config.lazy")
 
+vim.keymap.set('n', '<leader>f', function() vim.lsp.buf.format({ async = true }) end, {})
 -- Yank to system clipboard
-vim.keymap.set({"n", "v"}, "y", [["+y]], { desc = "Yank to system clipboard" })
-vim.keymap.set("n", "Y", [["+Y]], { desc = "Yank line to system clipboard" })
+--vim.keymap.set({"n", "v"}, "y", [["+y]], { desc = "Yank to system clipboard" })
+--vim.keymap.set("n", "Y", [["+Y]], { desc = "Yank line to system clipboard" })
 
 -- Paste from system clipboard
-vim.keymap.set({"n", "v"}, "p", [["+p]], { desc = "Paste from system clipboard" })
-vim.keymap.set('n', 'gl', vim.diagnostic.open_float, { desc = "Show diagnostic float" })
+--vim.keymap.set({"n", "v"}, "p", [["+p]], { desc = "Paste from system clipboard" })
+--vim.keymap.set('n', 'gl', vim.diagnostic.open_float, { desc = "Show diagnostic float" })
 -- =====================================================================
 -- GO AUTO-FORMATTING & IMPORTS
 -- =====================================================================
+
+vim.api.nvim_create_autocmd("BufWritePre", {
+  pattern = { "*.c", "*.cpp", "*.h", "*.hpp" },
+  callback = function(args)
+    vim.lsp.buf.format({
+      filter = function(client)
+        return client.name == "clangd"
+      end,
+      bufnr = args.buf,
+    })
+  end,
+}) 
+
+
 vim.api.nvim_create_autocmd("BufWritePre", {
   pattern = "*.go",
   callback = function()
