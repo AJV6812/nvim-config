@@ -9,7 +9,7 @@ return {
     "williamboman/mason-lspconfig.nvim",
     config = function()
       require("mason-lspconfig").setup({
-        ensure_installed = { "lua_ls", "pyright" ,"clangd"},
+        ensure_installed = { "lua_ls", "pyright" ,"clangd","ts_ls","rust_analyzer"},
       })
     end,
   },
@@ -26,6 +26,20 @@ return {
          vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, opts)
        end,
      })
+
+vim.api.nvim_create_autocmd("BufWritePre", {
+  pattern = {
+    "*.ts",
+    "*.tsx",
+    "*.js",
+    "*.jsx",
+    "*.py",
+    "*.rs",
+  },
+  callback = function()
+    vim.lsp.buf.format({ async = false })
+  end,
+})
 
 --      2. Fetch Completion Capabilities
      local capabilities = require('cmp_nvim_lsp').default_capabilities()
@@ -56,11 +70,33 @@ return {
         root_dir = vim.fs.root(0, { "compile_commands.json", "compile_flags.txt", ".git" }),
       })
 
+vim.lsp.config("rust_analyzer", {
+  capabilities = capabilities,
+  filetypes = { "rust" },
+  root_dir = vim.fs.root(0, {
+    "Cargo.toml",
+    "rust-project.json",
+    ".git",
+  }),
+})
+
+      vim.lsp.config("ts_ls",{capabilities = capabilities, filetypes = { "typescript", "typescriptreact", "javascript", "javascriptreact" },
+  root_dir = vim.fs.root(0, { "package.json", "tsconfig.json", ".git" })})
+
+vim.lsp.buf.format({
+  async = false,
+  filter = function(client)
+    return client.name == "null-ls"
+  end,
+})
+
      -- 5. Enable the servers
      vim.lsp.enable('lua_ls')
      vim.lsp.enable('pyright')
      vim.lsp.enable('dingo_lsp')
      vim.lsp.enable('clangd')
+     vim.lsp.enable('ts_ls')
+     vim.lsp.enable("rust_analyzer")
     end,
   },
 }
