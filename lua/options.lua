@@ -7,6 +7,8 @@ vim.opt.number = true
 -- Optional: Set the width of the number column (default is 4)
 vim.opt.numberwidth = 2
 
+vim.lsp.inlay_hint.enable(false, {0});
+
 -- Enforce Go standard indentation (Real tabs, rendered 4 spaces wide)
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "go",
